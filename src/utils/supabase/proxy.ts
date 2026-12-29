@@ -4,9 +4,7 @@ import {getSupabaseAnonKey, getSupabaseUrl} from '@/lib/env';
 
 export function createProxySupabaseClient(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
+    request,
   });
 
   const supabase = createServerClient(getSupabaseUrl(), getSupabaseAnonKey(), {
@@ -15,8 +13,10 @@ export function createProxySupabaseClient(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
+        const previousCookies = supabaseResponse.cookies.getAll();
         cookiesToSet.forEach(({name, value}) => request.cookies.set(name, value));
         supabaseResponse = NextResponse.next({request});
+        previousCookies.forEach((cookie) => supabaseResponse.cookies.set(cookie));
         cookiesToSet.forEach(({name, value, options}) =>
           supabaseResponse.cookies.set(name, value, options),
         );
@@ -24,5 +24,8 @@ export function createProxySupabaseClient(request: NextRequest) {
     },
   });
 
-  return {supabase, supabaseResponse};
+  return {
+    supabase,
+    getResponse: () => supabaseResponse,
+  };
 }
