@@ -2,9 +2,9 @@
 
 import {useCallback, useEffect, useMemo, useState} from 'react';
 import {useRouter, useSearchParams} from 'next/navigation';
-import {motion} from 'framer-motion';
 import MemberCard from '@/components/MemberCard';
 import MemberProfileModal from '@/components/MemberProfileModal';
+import RevealGrid from '@/components/RevealGrid';
 import TeamYearPicker from '@/components/TeamYearPicker';
 import {
   findMemberByYearAndSlug,
@@ -16,13 +16,6 @@ import {
   sortTeamsForDisplay,
 } from '@/lib/team-order';
 import type {Member, Team, TeamData} from '@/types';
-
-const gridContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {staggerChildren: 0.08},
-  },
-};
 
 interface TeamClientProps {
   teamData: TeamData;
@@ -172,11 +165,7 @@ export default function TeamClient({
                     <div className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
                   </div>
 
-                  <motion.div
-                    variants={gridContainerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{once: true, margin: '-50px'}}
+                  <RevealGrid
                     className={`grid gap-8 ${
                       isSmallTeam ?
                         'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto' :
@@ -191,7 +180,7 @@ export default function TeamClient({
                         onSelect={() => openMember(member)}
                       />
                     ))}
-                  </motion.div>
+                  </RevealGrid>
                 </section>
               );
             })

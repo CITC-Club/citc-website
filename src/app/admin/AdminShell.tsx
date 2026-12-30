@@ -95,12 +95,12 @@ export default function AdminShell({
         </div>
       </header>
 
-      {mobileOpen ? (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      ) : null}
+      <div
+        className={`fixed inset-0 z-30 bg-black/40 md:hidden transition-[opacity,visibility] duration-200 ease-out ${
+          mobileOpen ? '' : 'invisible opacity-0'
+        }`}
+        onClick={() => setMobileOpen(false)}
+      />
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}

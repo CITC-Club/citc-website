@@ -49,7 +49,7 @@ export default function AdminAlert({
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded-xl border px-4 py-3 text-forest ${styles[variant].box} ${className}`}
+      className={`flex gap-3 rounded-xl border px-4 py-3 text-forest transition-[opacity,translate] duration-200 ease-out starting:opacity-0 starting:-translate-y-1 ${styles[variant].box} ${className}`}
     >
       <Icon className={`size-5 shrink-0 ${styles[variant].iconColor}`} strokeWidth={1.75} />
       <div className="flex-1 min-w-0 text-sm">

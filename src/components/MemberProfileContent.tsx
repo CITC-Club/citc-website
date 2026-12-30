@@ -62,7 +62,7 @@ export default function MemberProfileContent({
         <div className="flex flex-wrap gap-2.5">
           <a
             href={`mailto:${member.email}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-citc-blue text-white text-sm font-semibold hover:bg-citc-blue/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-citc-blue text-white text-sm font-semibold hover:bg-citc-blue/90 press"
           >
             <Mail className="w-4 h-4" />
             Email
@@ -72,7 +72,7 @@ export default function MemberProfileContent({
               href={normalizeSocialUrl(member.socials.website)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-citc-blue transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-citc-blue press"
             >
               <Globe className="w-4 h-4" />
               Website
@@ -94,7 +94,7 @@ export default function MemberProfileContent({
                   href={normalizeSocialUrl(member.socials.github)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 transition-colors"
+                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 press"
                   aria-label="GitHub"
                 >
                   <Github className="w-5 h-5" />
@@ -105,7 +105,7 @@ export default function MemberProfileContent({
                   href={normalizeSocialUrl(member.socials.linkedin)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 transition-colors"
+                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 press"
                   aria-label="LinkedIn"
                 >
                   <Linkedin className="w-5 h-5" />
@@ -116,7 +116,7 @@ export default function MemberProfileContent({
                   href={normalizeSocialUrl(member.socials.instagram)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 transition-colors"
+                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 press"
                   aria-label="Instagram"
                 >
                   <Instagram className="w-5 h-5" />
@@ -127,7 +127,7 @@ export default function MemberProfileContent({
                   href={normalizeSocialUrl(member.socials.facebook)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 transition-colors"
+                  className="p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:border-citc-blue text-slate-700 dark:text-slate-200 press"
                   aria-label="Facebook"
                 >
                   <Facebook className="w-5 h-5" />

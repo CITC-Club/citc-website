@@ -35,7 +35,7 @@ export default function Hero() {
 
       <div className="relative z-10 flex w-full justify-center site-container py-28 md:py-36">
         <div className="mx-auto w-full max-w-xl text-center sm:max-w-2xl lg:max-w-3xl">
-          <div className="flex flex-col gap-4 sm:gap-5">
+          <div className="rise-group flex flex-col gap-4 sm:gap-5">
             <p className="text-sm font-semibold tracking-wide text-citc-blue uppercase">
               {SITE_CONFIG.tagline}
             </p>
@@ -50,17 +50,17 @@ export default function Hero() {
             </p>
           </div>
 
-          <div className="mt-6 sm:mt-8 grid w-full max-w-md mx-auto grid-cols-1 gap-4 sm:grid-cols-2 sm:max-w-lg">
+          <div className="animate-rise mt-6 sm:mt-8 grid w-full max-w-md mx-auto grid-cols-1 gap-4 sm:grid-cols-2 sm:max-w-lg" style={{animationDelay: '120ms'}}>
             <Link
               href="/join"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-citc-blue px-6 py-3.5 font-semibold text-white shadow-sm transition-colors hover:bg-citc-blue/90 sm:px-8"
+              className="press group inline-flex w-full items-center justify-center gap-2 rounded-lg bg-citc-blue px-6 py-3.5 font-semibold text-white shadow-sm hover:bg-citc-blue/90 sm:px-8"
             >
               Join the Club
-              <ArrowRight className="h-5 w-5 shrink-0" />
+              <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
               href="/events"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200/80 bg-white/75 px-6 py-3.5 font-medium text-citc-navy backdrop-blur-sm transition-colors hover:border-citc-blue/40 dark:border-white/20 dark:bg-white/10 dark:text-white sm:px-8"
+              className="press group inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200/80 bg-white/75 px-6 py-3.5 font-medium text-citc-navy backdrop-blur-sm hover:border-citc-blue/40 dark:border-white/20 dark:bg-white/10 dark:text-white sm:px-8"
             >
               See Events
             </Link>

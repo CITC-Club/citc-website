@@ -3,6 +3,7 @@
 import {useState} from 'react';
 import {Calendar, History} from 'lucide-react';
 import EventCard from '@/components/EventCard';
+import RevealGrid from '@/components/RevealGrid';
 import {resolveAcademicYear, sortYearsDesc} from '@/lib/years';
 import type {Event} from '@/types';
 
@@ -42,7 +43,7 @@ export default function EventsClient({events}: EventsClientProps) {
               type="button"
               aria-pressed={!activeYear}
               onClick={() => setActiveYear(null)}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
+              className={`px-5 py-2 rounded-full text-sm font-medium press ${
                 !activeYear ?
                   'bg-citc-blue text-white' :
                   'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -56,7 +57,7 @@ export default function EventsClient({events}: EventsClientProps) {
                 type="button"
                 aria-pressed={activeYear === year}
                 onClick={() => setActiveYear(year)}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
+                className={`px-5 py-2 rounded-full text-sm font-medium press ${
                   activeYear === year ?
                     'bg-citc-blue text-white' :
                     'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -78,12 +79,14 @@ export default function EventsClient({events}: EventsClientProps) {
               </h2>
               <div className="hidden sm:block h-px flex-1 min-w-[2rem] bg-slate-200 dark:bg-white/10" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            <RevealGrid
+              key={activeYear}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
               {activeEvents.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
-            </div>
+            </RevealGrid>
           </section>
         ) : (
           !pastEvents.length && (
@@ -105,12 +108,14 @@ export default function EventsClient({events}: EventsClientProps) {
               </h2>
               <div className="hidden sm:block h-px flex-1 min-w-[2rem] bg-slate-200 dark:bg-white/10" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            <RevealGrid
+              key={activeYear}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
               {pastEvents.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
-            </div>
+            </RevealGrid>
           </section>
         )}
       </div>

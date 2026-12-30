@@ -87,7 +87,7 @@ export default function EventDetailsClient({event}: EventDetailsClientProps) {
                   <EventRegistrationButton
                     href={event.registrationLink}
                     eventSlug={eventSlugFromTitle(event.title)}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-citc-blue px-6 py-4 text-white font-bold transition-colors hover:bg-citc-blue/90"
+                    className="press flex w-full items-center justify-center gap-2 rounded-xl bg-citc-blue px-6 py-4 text-white font-bold hover:bg-citc-blue/90"
                     iconClassName="w-5 h-5"
                   />
                 </div>

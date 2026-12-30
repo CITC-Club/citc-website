@@ -22,7 +22,7 @@ const EventCard: React.FC<EventCardProps> = ({event}) => {
           <MediaImage
             src={event.image}
             alt={event.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
           />
           <div
             className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
@@ -77,7 +77,7 @@ const EventCard: React.FC<EventCardProps> = ({event}) => {
           <EventRegistrationButton
             href={event.registrationLink}
             eventSlug={eventSlugFromTitle(event.title)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-citc-blue px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-citc-blue/90 relative z-10"
+            className="press flex w-full items-center justify-center gap-2 rounded-xl bg-citc-blue px-4 py-3 text-sm font-bold text-white hover:bg-citc-blue/90 relative z-10"
           />
         </div>
       )}

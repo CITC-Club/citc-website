@@ -1,7 +1,6 @@
 'use client';
 
 import {useState, useEffect} from 'react';
-import {motion} from 'framer-motion';
 
 interface CountdownProps {
   targetDate: number;
@@ -47,15 +46,11 @@ export default function Countdown({targetDate, title, description}: CountdownPro
       <div className="flex items-center justify-center gap-3 sm:gap-6" role="group" aria-label="Countdown timer">
         {units.map(([key, value]) => (
           <div key={key} className="flex flex-col items-center min-w-[60px] sm:min-w-[80px]">
-            <motion.div
-              key={`${key}-${value}`}
-              initial={{y: -4, opacity: 0}}
-              animate={{y: 0, opacity: 1}}
-              transition={{duration: 0.3}}
+            <div
               className="text-4xl sm:text-5xl md:text-6xl font-black text-cyan-600 dark:text-cyan-400 tabular-nums"
             >
               {value < 10 ? `0${value}` : value}
-            </motion.div>
+            </div>
             <div className="text-[10px] sm:text-xs uppercase tracking-widest font-bold text-slate-400 dark:text-slate-500 mt-1">
               {key}
             </div>

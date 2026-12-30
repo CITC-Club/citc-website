@@ -1,8 +1,7 @@
 'use client';
 
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {X} from 'lucide-react';
-import {motion} from 'framer-motion';
 import MemberProfileContent from '@/components/MemberProfileContent';
 import type {Member, Team} from '@/types';
 
@@ -20,12 +19,16 @@ export default function MemberProfileModal({
   onClose,
 }: MemberProfileModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // Keeps the last member on screen while the dialog animates out.
+  const [shown, setShown] = useState({member, team});
+  if (member && (member !== shown.member || team !== shown.team)) {
+    setShown({member, team});
+  }
 
   useEffect(() => {
     if (!open) return;
 
     const dialog = dialogRef.current;
-    const opener = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     dialog?.showModal();
@@ -33,21 +36,14 @@ export default function MemberProfileModal({
     return () => {
       document.body.style.overflow = prevOverflow;
       dialog?.close();
-      // React has already removed the dialog, so the browser won't restore focus.
-      opener?.focus({preventScroll: true});
     };
   }, [open]);
 
-  if (!open || !member) return null;
-
   return (
-    <motion.dialog
+    <dialog
       ref={dialogRef}
       aria-labelledby="member-profile-title"
-      className="mx-auto mt-auto mb-0 w-full max-w-full sm:my-auto sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl bg-white dark:bg-citc-navy shadow-2xl border border-slate-200 dark:border-white/10 backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm"
-      initial={{opacity: 0, y: 24}}
-      animate={{opacity: 1, y: 0}}
-      transition={{duration: 0.25, ease: 'easeOut'}}
+      className="member-dialog mx-auto mt-auto mb-0 w-full max-w-full sm:my-auto sm:max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl bg-white dark:bg-citc-navy shadow-2xl border border-slate-200 dark:border-white/10 backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -68,8 +64,10 @@ export default function MemberProfileModal({
         </button>
       </div>
       <div className="p-5 sm:p-8 pt-2">
-        <MemberProfileContent member={member} team={team} />
+        {shown.member && (
+          <MemberProfileContent member={shown.member} team={shown.team} />
+        )}
       </div>
-    </motion.dialog>
+    </dialog>
   );
 }

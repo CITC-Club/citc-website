@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {ArrowRight} from 'lucide-react';
+import RevealGrid from '@/components/RevealGrid';
 import {SITE_CONFIG} from '@/lib/site-config';
 
 const tiles = [
@@ -52,7 +53,7 @@ export default function HomeAbout() {
           {SITE_CONFIG.name} is run by computer engineering students.
         </p>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-3">
+        <RevealGrid className="mt-8 grid grid-cols-1 gap-4 md:mt-10 md:grid-cols-3">
           {tiles.map((tile) => (
             <Link
               key={tile.title}
@@ -87,7 +88,7 @@ export default function HomeAbout() {
               </div>
             </Link>
           ))}
-        </div>
+        </RevealGrid>
       </div>
     </section>
   );

@@ -61,7 +61,7 @@ export default function TeamYearPicker({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => scrollToRoster(year)}
-                className={`flex flex-col items-center justify-center w-[7.5rem] h-[7.5rem] sm:w-32 sm:h-32 rounded-full border-2 transition-colors ${
+                className={`flex flex-col items-center justify-center w-[7.5rem] h-[7.5rem] sm:w-32 sm:h-32 rounded-full border-2 press ${
                   isActive ?
                     'border-citc-blue bg-citc-blue text-white ' :
                     'border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 text-citc-navy dark:text-white hover:border-citc-blue/50 hover:bg-citc-blue-muted dark:hover:bg-citc-blue/10'

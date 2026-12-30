@@ -1,6 +1,5 @@
 'use client';
 
-import {MotionConfig} from 'framer-motion';
 import {usePathname} from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -21,7 +20,7 @@ export default function ConditionalLayout({
   }
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-xl focus:bg-citc-blue focus:px-5 focus:py-3 focus:font-semibold focus:text-white"
@@ -33,6 +32,6 @@ export default function ConditionalLayout({
         {children}
       </main>
       <Footer />
-    </MotionConfig>
+    </>
   );
 }

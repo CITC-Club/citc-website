@@ -2,7 +2,6 @@
 
 import {memo, useEffect, useRef, useState} from 'react';
 import {User} from 'lucide-react';
-import {motion} from 'framer-motion';
 import {getMemberPhotoUrl} from '@/lib/media';
 import type {Member} from '@/types';
 
@@ -11,15 +10,6 @@ interface MemberCardProps {
   priority?: boolean;
   onSelect: () => void;
 }
-
-const cardItemVariants = {
-  hidden: {y: 12, opacity: 0},
-  visible: {
-    y: 0,
-    opacity: 1,
-    transition: {duration: 0.3, ease: 'easeOut' as const},
-  },
-};
 
 const MemberCard: React.FC<MemberCardProps> = ({
   member,
@@ -44,12 +34,11 @@ const MemberCard: React.FC<MemberCardProps> = ({
   const showPhoto = photoUrl && imageState !== 'error';
 
   return (
-    <motion.button
+    <button
       type="button"
       id={`member-${member.id}`}
-      variants={cardItemVariants}
       onClick={onSelect}
-      className="group relative w-full text-left overflow-hidden rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 scroll-mt-32 cursor-pointer"
+      className="press group relative w-full text-left overflow-hidden rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 scroll-mt-32 cursor-pointer"
       aria-label={`View profile for ${member.name}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-slate-200 dark:bg-slate-700">
@@ -68,7 +57,7 @@ const MemberCard: React.FC<MemberCardProps> = ({
               onError={() => setImageState('error')}
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
-              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+              className={`w-full h-full object-cover object-center transition-[scale,opacity] duration-300 ease-out group-hover:scale-[1.02] ${imageState === 'ready' ? '' : 'opacity-0'}`}
             />
           </>
         ) : (
@@ -91,7 +80,7 @@ const MemberCard: React.FC<MemberCardProps> = ({
           </p>
         </div>
       </div>
-    </motion.button>
+    </button>
   );
 };
 
