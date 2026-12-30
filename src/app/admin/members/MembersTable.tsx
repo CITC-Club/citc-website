@@ -1,10 +1,16 @@
 'use client';
 
-import {ChevronDown, Pencil, Search, Trash2} from 'lucide-react';
 import Link from 'next/link';
 import {useState} from 'react';
-import MediaImage from '@/components/MediaImage';
-import {getMemberThumbnailUrl} from '@/lib/media';
+import AdminRowActions from '@/components/admin/AdminRowActions';
+import AdminTableToolbar, {AdminFilterSelect} from '@/components/admin/AdminTableToolbar';
+import MemberAvatar from '@/components/admin/MemberAvatar';
+import {
+  adminBadgeClass,
+  adminTdClass,
+  adminTextLinkClass,
+  adminThClass,
+} from '@/lib/admin-form-styles';
 import type {Member, Team} from '@/types';
 
 interface Props {
@@ -31,7 +37,6 @@ export default function MembersTable({
   const [teamFilter, setTeamFilter] = useState<string | null>(
       initialTeam ?? null,
   );
-  const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
 
   const filtered = members.filter((m) => {
     if (yearFilter && m.memberYear !== yearFilter) return false;
@@ -47,217 +52,131 @@ export default function MembersTable({
     return true;
   });
 
-  const typeColors: Record<string, string> = {
-    Executive:
-      'bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-900/30',
-    Faculty:
-      'bg-purple-50 text-purple-700 border-purple-100 dark:bg-purple-950/30 dark:text-purple-400 dark:border-purple-900/30',
-    Mentor:
-      'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/30',
-    Patron:
-      'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/30',
+  const clearFilters = () => {
+    setSearch('');
+    setYearFilter(null);
+    setTeamFilter(null);
   };
 
   return (
     <div>
-      <div className="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/10 flex flex-col md:flex-row md:items-center gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
-          <input
-            type="text"
-            placeholder="Search members by name, email, or department..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 dark:focus:ring-cyan-400/20 focus:border-cyan-500 dark:focus:border-cyan-400 transition-all shadow-sm"
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex items-center">
-            <select
-              value={yearFilter ?? ''}
-              onChange={(e) =>
-                setYearFilter(e.target.value ? Number(e.target.value) : null)
-              }
-              className="appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 dark:focus:border-cyan-400 transition-all cursor-pointer shadow-sm"
-            >
-              <option value="">All Years</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 w-4 h-4 text-slate-400 pointer-events-none" />
-          </div>
-          <div className="relative flex items-center">
-            <select
-              value={teamFilter ?? ''}
-              onChange={(e) => setTeamFilter(e.target.value || null)}
-              className="appearance-none pl-4 pr-9 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 dark:focus:border-cyan-400 transition-all cursor-pointer shadow-sm"
-            >
-              <option value="">All Teams</option>
-              {teams.map((t) => (
+      <AdminTableToolbar
+        searchLabel="Search members"
+        placeholder="Name, email, or department"
+        search={search}
+        onSearch={setSearch}
+      >
+        <AdminFilterSelect
+          label="Filter by year"
+          value={yearFilter}
+          onChange={(value) => {
+            setYearFilter(value ? Number(value) : null);
+            setTeamFilter(null);
+          }}
+        >
+          <option value="">All years</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </AdminFilterSelect>
+        <AdminFilterSelect
+          label="Filter by team"
+          value={teamFilter}
+          onChange={(value) => setTeamFilter(value || null)}
+        >
+          <option value="">All teams</option>
+          {teams
+              .filter((t) => !yearFilter || t.year === yearFilter)
+              .map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} ({t.year})
+                  {yearFilter ? t.name : `${t.name} (${t.year})`}
                 </option>
               ))}
-            </select>
-            <ChevronDown className="absolute right-3 w-4 h-4 text-slate-400 pointer-events-none" />
-          </div>
-        </div>
-      </div>
+        </AdminFilterSelect>
+      </AdminTableToolbar>
 
-      <div className="overflow-x-auto">
+      {filtered.length > 0 ? (
         <table className="w-full border-collapse">
-          <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60">
-              <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Name & Email
-              </th>
-              <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Team
-              </th>
-              <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Year
-              </th>
-              <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Role Type
-              </th>
-              <th className="text-left px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                College Year
-              </th>
-              <th className="text-right px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Actions
-              </th>
+          <thead className="max-lg:sr-only">
+            <tr className="border-b border-stone">
+              <th className={adminThClass}>Member</th>
+              <th className={`${adminThClass} max-lg:hidden`}>Team</th>
+              <th className={`${adminThClass} max-xl:hidden`}>Role type</th>
+              <th className={`${adminThClass} max-lg:hidden`}>Year</th>
+              <th className={`${adminThClass} max-xl:hidden`}>College year</th>
+              <th className={`${adminThClass} w-32 text-right sm:w-44`}>Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+          <tbody className="divide-y divide-stone">
             {filtered.map((member) => {
-              const thumbUrl = getMemberThumbnailUrl(member);
-              const tagClass =
-                typeColors[member.type] ||
-                'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-350 border-slate-200';
-
+              const teamName = teamMap.get(member.teamId) || member.teamId;
               return (
-                <tr
-                  key={member.id}
-                  className="hover:bg-slate-50/40 dark:hover:bg-slate-800/20 transition-colors"
-                >
-                  <td className="px-6 py-4.5">
+                <tr key={member.id} className="hover:bg-clay-light/50 transition-colors">
+                  <td className={adminTdClass}>
                     <div className="flex items-center gap-3">
-                      <div className="relative w-9 h-9 rounded-xl overflow-hidden shrink-0 bg-clay-light text-forest/60 flex items-center justify-center text-xs font-semibold">
-                        {thumbUrl ? (
-                          <MediaImage
-                            src={thumbUrl}
-                            alt={member.name}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span>{member.name.charAt(0)}</span>
-                        )}
-                      </div>
+                      <MemberAvatar member={member} />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
-                          {member.name}
-                        </p>
-                        <p className="text-xs text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                          {member.email}
+                        <p className="font-semibold wrap-anywhere lg:wrap-break-word">{member.name}</p>
+                        <p className="text-moss wrap-anywhere lg:wrap-break-word max-lg:hidden">{member.email}</p>
+                        <p className="text-moss lg:hidden">
+                          {teamName}, {member.memberYear}
                         </p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4.5">
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                      {teamMap.get(member.teamId) || member.teamId}
-                    </span>
+                  <td className={`${adminTdClass} max-lg:hidden`}>{teamName}</td>
+                  <td className={`${adminTdClass} max-xl:hidden`}>
+                    <span className={adminBadgeClass}>{member.type}</span>
                   </td>
-                  <td className="px-6 py-4.5">
-                    <span className="inline-flex px-2 py-0.5 rounded-lg text-xs font-semibold bg-cyan-50/50 text-cyan-600 border border-cyan-100/50 dark:bg-cyan-950/20 dark:text-cyan-400 dark:border-cyan-900/25">
-                      {member.memberYear}
-                    </span>
+                  <td className={`${adminTdClass} max-lg:hidden tabular-nums`}>
+                    {member.memberYear}
                   </td>
-                  <td className="px-6 py-4.5">
-                    <span
-                      className={`inline-flex px-2 py-0.5 rounded-lg text-xs font-semibold border ${tagClass}`}
-                    >
-                      {member.type}
-                    </span>
+                  <td className={`${adminTdClass} max-xl:hidden text-moss`}>
+                    {member.collegeYear ? `Year ${member.collegeYear}` : '–'}
                   </td>
-                  <td className="px-6 py-4.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-                    {member.collegeYear ? `Year ${member.collegeYear}` : '-'}
-                  </td>
-                  <td className="px-6 py-4.5 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Link
-                        href={`/admin/members/${member.id}/edit`}
-                        className="p-2 text-slate-400 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/30 rounded-xl transition-all"
-                        aria-label="Edit Member"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </Link>
-                      {confirmDelete === member.id ? (
-                        <div className="flex items-center gap-1.5">
-                          <form
-                            action={`/api/members/${member.id}/delete`}
-                            method="POST"
-                          >
-                            <button
-                              type="submit"
-                              className="px-2.5 py-1 text-xs font-bold text-white bg-terracotta rounded-lg hover:bg-terracotta/90 transition-colors"
-                            >
-                              Confirm
-                            </button>
-                          </form>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDelete(null)}
-                            className="px-2.5 py-1 text-xs font-medium text-forest/70 bg-clay-light hover:bg-stone/80 rounded-lg transition-colors"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDelete(member.id)}
-                          className="p-2 text-forest/40 hover:text-terracotta hover:bg-terracotta/10 rounded-xl transition-all"
-                          aria-label="Delete Member"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
+                  <td className={`${adminTdClass} w-32 px-2! sm:w-44 sm:px-6!`}>
+                    <AdminRowActions
+                      name={member.name}
+                      editHref={`/admin/members/${member.id}/edit`}
+                      deleteAction={`/api/members/${member.id}/delete`}
+                    />
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-      </div>
-
-      {filtered.length === 0 && (
-        <div className="text-center py-16 px-6">
-          <p className="text-forest/50 text-sm mb-4">
+      ) : (
+        <div className="px-6 py-14 text-center text-sm">
+          <p className="mb-3 text-moss">
             {members.length === 0 ?
               'No members yet. Create teams for the year, then add your first member.' :
-              'No members match these filters. Try another year or clear search.'}
+              'No members match these filters.'}
           </p>
           {members.length === 0 ? (
-            <Link
-              href="/admin/teams"
-              className="text-sm font-semibold text-sage hover:underline"
-            >
-              Go to Teams →
+            <Link href="/admin/teams" className={adminTextLinkClass}>
+              Go to teams
             </Link>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className={`${adminTextLinkClass} cursor-pointer`}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
 
-      <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/10 dark:bg-slate-900/5">
-        <p className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-          Showing {filtered.length} of {members.length} total members
-        </p>
-      </div>
+      <p
+        role="status"
+        className="px-4 sm:px-6 py-3 border-t border-stone text-sm text-moss tabular-nums"
+      >
+        Showing {filtered.length} of {members.length} members
+      </p>
     </div>
   );
 }

@@ -12,15 +12,17 @@
   --font-playfair: var(--font-playfair);
   --font-source-sans: var(--font-source-sans);
 
-  --color-sage: #8C9A84;
-  --color-sage-light: #E8EDE4;
-  --color-sage-dark: #6B7A63;
-  --color-clay: #DCCFC2;
-  --color-clay-light: #F2F0EB;
-  --color-terracotta: #C27B66;
-  --color-forest: #2D3A31;
-  --color-alabaster: #F9F8F4;
-  --color-stone: #E6E2DA;
+  /* Admin palette. `inline` bakes values in, so theme-dependent colors must point at a var. */
+  --color-surface: var(--surface);
+  --color-sage: var(--sage);
+  --color-sage-light: var(--sage-light);
+  --color-sage-dark: var(--sage-dark);
+  --color-clay-light: var(--clay-light);
+  --color-terracotta: var(--terracotta);
+  --color-forest: var(--forest);
+  --color-moss: var(--moss);
+  --color-alabaster: var(--alabaster);
+  --color-stone: var(--stone);
 
   /* CITC logo brand */
   --color-citc-blue: #0052CC;
@@ -34,6 +36,18 @@
   --background: #ffffff;
   --foreground: #050A18;
   --citc-blue-text: #0052CC;
+
+  --surface: #ffffff;
+  --alabaster: #F9F8F4;
+  --clay-light: #F2F0EB;
+  --stone: #E6E2DA;
+  --forest: #2D3A31;
+  --moss: #5B685F;
+  --sage: #7F8D77;
+  --sage-light: #E8EDE4;
+  --sage-dark: #52604B;
+  --terracotta: #A04E38;
+
   --font-geist-sans: "Outfit", sans-serif;
   --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-playfair: "Playfair Display", Georgia, serif;
@@ -45,15 +59,38 @@
   --foreground: #e2e8f0;
   --citc-blue-text: #7eb3ff;
 
-  --color-sage: #7A8B72;
-  --color-sage-light: #2D3A31;
-  --color-sage-dark: #8C9A84;
-  --color-clay: #4A5F51;
-  --color-clay-light: #242B27;
-  --color-terracotta: #D48B76;
-  --color-forest: #E8EDE4;
-  --color-alabaster: #1A1F1C;
-  --color-stone: #3A4A33;
+  --surface: #222925;
+  --alabaster: #181D1A;
+  --clay-light: #2C3530;
+  --stone: #38433C;
+  --forest: #E8EDE4;
+  --moss: #A5B1A7;
+  --sage: #7A8B72;
+  --sage-light: #324037;
+  --sage-dark: #B0C2A6;
+  --terracotta: #E59C86;
+}
+
+/* ─── Admin ─── */
+
+.admin-shell {
+  color-scheme: light;
+  accent-color: var(--sage-dark);
+  caret-color: var(--sage-dark);
+}
+
+.dark .admin-shell {
+  color-scheme: dark;
+}
+
+.admin-shell :focus-visible {
+  outline: 2px solid var(--sage-dark);
+  outline-offset: 2px;
+}
+
+/* Keeps focused controls clear of the sticky header and save bar */
+.admin-shell :is(a, button, input, select, textarea) {
+  scroll-margin-block: 6rem;
 }
 
 /* ─── Public page styles ─── */

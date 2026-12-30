@@ -37,7 +37,6 @@ export default async function AdminLayout({
       adminPhoto={
         adminMember ? getMemberThumbnailUrl(adminMember) || null : null
       }
-      adminPhotoVersion={adminMember?.photoVersion ?? 0}
     >
       {children}
     </AdminShell>

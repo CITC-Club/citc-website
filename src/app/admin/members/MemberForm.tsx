@@ -5,11 +5,20 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useRef, useState} from 'react';
 import AdminAlert from '@/components/admin/AdminAlert';
+import AdminField from '@/components/admin/AdminField';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import AdminSaveBar from '@/components/admin/AdminSaveBar';
 import AdminUploadProgress, {
   MEMBER_UPLOAD_STEPS,
   type UploadProgressStepId,
 } from '@/components/admin/AdminUploadProgress';
+import {
+  adminFileButtonClass,
+  adminInputClass,
+  adminSecondaryButtonClass,
+  adminSectionClass,
+  adminSectionTitleClass,
+} from '@/lib/admin-form-styles';
 import {uploadAdminMedia} from '@/lib/admin-media-upload';
 import {useLocalImagePreview} from '@/lib/use-local-image-preview';
 import type {Member, Team} from '@/types';
@@ -32,6 +41,7 @@ export default function MemberForm({teams, member}: Props) {
   const {localPreview, setFromFile, revoke: revokePreview} = useLocalImagePreview();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [uploadError, setUploadError] = useState('');
 
   const [name, setName] = useState(member?.name || '');
   const [type, setType] = useState(member?.type || 'Executive');
@@ -42,7 +52,8 @@ export default function MemberForm({teams, member}: Props) {
   const [photoThumb, setPhotoThumb] = useState(member?.photoThumb || '');
   const [photoVersion, setPhotoVersion] = useState(member?.photoVersion ?? 0);
   const [memberYear, setMemberYear] = useState(
-      member?.memberYear || new Date().getFullYear(),
+      // `teams` is sorted by year, so new members default to the latest year that has teams.
+      member?.memberYear ?? teams.at(-1)?.year ?? new Date().getFullYear(),
   );
   const [teamId, setTeamId] = useState(member?.teamId || '');
   const [collegeYear, setCollegeYear] = useState(member?.collegeYear || 1);
@@ -68,16 +79,16 @@ export default function MemberForm({teams, member}: Props) {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      setError('Please choose a JPG, PNG, or WebP image.');
+      setUploadError('Please choose a JPG, PNG, or WebP image.');
       return;
     }
 
     if (file.size > MAX_UPLOAD_BYTES) {
-      setError('Image must be 12 MB or smaller.');
+      setUploadError('Image must be 12 MB or smaller.');
       return;
     }
 
-    setError('');
+    setUploadError('');
     setFromFile(file);
     setUploadFileName(file.name);
     setUploadStep('selected');
@@ -111,7 +122,7 @@ export default function MemberForm({teams, member}: Props) {
       revokePreview();
       setUploadStep('done');
     } catch (err) {
-      setError(
+      setUploadError(
           err instanceof Error ? err.message : 'Failed to compress or upload photo',
       );
       setUploadStep(null);
@@ -126,6 +137,7 @@ export default function MemberForm({teams, member}: Props) {
   const clearPhoto = () => {
     setPhoto('');
     setPhotoThumb('');
+    setUploadError('');
     setUploadStep(null);
     setUploadFileName('');
     revokePreview();
@@ -211,105 +223,88 @@ export default function MemberForm({teams, member}: Props) {
         ]}
       />
 
-      {error ? (
-        <AdminAlert variant="error" title="Could not save" message={error} />
-      ) : null}
-
       {filteredTeams.length === 0 ? (
         <AdminAlert
           variant="info"
           title="Create teams first"
-          message={`No teams exist for ${memberYear}. Go to Teams and add Patron, Mentors, and Executive groups for this year before adding members.`}
+          message={
+            <>
+              No teams exist for {memberYear}.{' '}
+              <Link href="/admin/teams" className="font-semibold underline underline-offset-4">
+                Add teams for this year
+              </Link>{' '}
+              or change the member year below.
+            </>
+          }
           dismissible={false}
         />
       ) : null}
 
-      <form onSubmit={handleSubmit} className="max-w-3xl space-y-8">
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white pb-4 border-b border-slate-200 dark:border-slate-800">
-            Basic Information
-          </h2>
+      <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+        <section className={adminSectionClass}>
+          <h2 className={adminSectionTitleClass}>Basic information</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Full Name *
-              </label>
+            <AdminField className="md:col-span-2" label="Full name *">
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Email *
-              </label>
+            </AdminField>
+            <AdminField label="Email *">
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Type
-              </label>
+            </AdminField>
+            <AdminField label="Type">
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               >
                 <option value="Executive">Executive</option>
                 <option value="Patron">Patron</option>
                 <option value="Faculty Advisor">Faculty Advisor</option>
                 <option value="Mentor">Mentor</option>
               </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Title (e.g., President)
-              </label>
+            </AdminField>
+            <AdminField label="Title">
               <input
                 type="text"
                 value={title}
+                placeholder="e.g. President"
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Department
-              </label>
+            </AdminField>
+            <AdminField label="Department">
               <input
                 type="text"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               />
-            </div>
+            </AdminField>
           </div>
-        </div>
+        </section>
 
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white pb-4 border-b border-slate-200 dark:border-slate-800">
-            Membership Details
-          </h2>
+        <section className={adminSectionClass}>
+          <h2 className={adminSectionTitleClass}>Membership details</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Team *
-              </label>
+            <AdminField label="Team *">
               <select
                 value={teamId}
                 onChange={(e) => setTeamId(e.target.value)}
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               >
                 <option value="">Select team</option>
                 {filteredTeams.map((team) => (
@@ -318,33 +313,21 @@ export default function MemberForm({teams, member}: Props) {
                   </option>
                 ))}
               </select>
-              {filteredTeams.length === 0 && (
-                <p className="text-xs text-red-500 mt-1.5">
-                  No teams configured for year {memberYear}. Please add teams
-                  for this year first.
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Member Year *
-              </label>
+            </AdminField>
+            <AdminField label="Member year *">
               <input
                 type="number"
                 value={memberYear}
                 onChange={(e) => handleYearChange(Number(e.target.value))}
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                College Year
-              </label>
+            </AdminField>
+            <AdminField label="College year">
               <select
                 value={collegeYear}
                 onChange={(e) => setCollegeYear(Number(e.target.value))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className={adminInputClass}
               >
                 {[1, 2, 3, 4].map((y) => (
                   <option key={y} value={y}>
@@ -352,17 +335,25 @@ export default function MemberForm({teams, member}: Props) {
                   </option>
                 ))}
               </select>
-            </div>
+            </AdminField>
           </div>
-        </div>
+        </section>
 
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white pb-4 border-b border-slate-200 dark:border-slate-800">
-            Photo
-          </h2>
+        <section className={adminSectionClass}>
+          <h2 className={adminSectionTitleClass}>Photo</h2>
+
+          {uploadError ? (
+            <AdminAlert
+              dismissible={false}
+              variant="error"
+              title="Photo not uploaded"
+              message={uploadError}
+              className=""
+            />
+          ) : null}
 
           <div className="flex flex-col sm:flex-row gap-5">
-            <div className="relative w-28 h-36 rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-200 dark:border-slate-700">
+            <div className="relative w-28 h-36 rounded-xl bg-clay-light overflow-hidden shrink-0 border border-stone">
               {photoPreview ? (
                 <img
                   src={photoPreview}
@@ -370,12 +361,12 @@ export default function MemberForm({teams, member}: Props) {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-slate-400">
+                <div className="w-full h-full flex items-center justify-center text-moss">
                   <Upload className="w-6 h-6" />
                 </div>
               )}
               {uploading && localPreview ? (
-                <div className="absolute inset-0 bg-slate-900/15" />
+                <div className="absolute inset-0 bg-black/20" />
               ) : null}
             </div>
             <div className="flex-1 flex flex-col gap-3 min-w-0">
@@ -385,7 +376,7 @@ export default function MemberForm({teams, member}: Props) {
                 steps={MEMBER_UPLOAD_STEPS}
               />
               <div className="flex flex-wrap gap-2">
-                <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-600 dark:text-slate-400 cursor-pointer hover:border-cyan-500 transition-colors">
+                <label className={adminFileButtonClass}>
                   <Upload className="w-4 h-4" />
                   {uploading ? 'Processing…' : photo ? 'Replace photo' : 'Upload photo'}
                   <input
@@ -394,7 +385,7 @@ export default function MemberForm({teams, member}: Props) {
                     accept="image/jpeg,image/png,image/webp,image/*"
                     onChange={handleImageUpload}
                     disabled={uploading || saving}
-                    className="hidden"
+                    className="sr-only"
                   />
                 </label>
                 {photoPreview ? (
@@ -402,120 +393,87 @@ export default function MemberForm({teams, member}: Props) {
                     type="button"
                     onClick={clearPhoto}
                     disabled={uploading || saving}
-                    className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-red-600 transition-colors disabled:opacity-50"
+                    className={adminSecondaryButtonClass}
                   >
                     Remove
                   </button>
                 ) : null}
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Recommended portrait 400×500 px. Converts to AVIF automatically.
+              <p className="text-sm text-moss">
+                Portrait, about 400×500 px. Max 12 MB.
               </p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white pb-4 border-b border-slate-200 dark:border-slate-800">
-            Social Links
-          </h2>
+        <section className={adminSectionClass}>
+          <h2 className={adminSectionTitleClass}>Social links</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                GitHub Username
-              </label>
-              <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-cyan-500">
-                <span className="px-3 text-slate-400 text-sm bg-slate-50 dark:bg-slate-800 py-2.5 border-r border-slate-300 dark:border-slate-700">
-                  gh/
-                </span>
-                <input
-                  type="text"
-                  value={github}
-                  onChange={(e) => setGithub(e.target.value)}
-                  placeholder="username"
-                  className="flex-1 px-3 py-2.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                LinkedIn URL
-              </label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <AdminField label="GitHub URL">
+              <input
+                type="url"
+                value={github}
+                onChange={(e) => setGithub(e.target.value)}
+                placeholder="https://github.com/…"
+                className={adminInputClass}
+              />
+            </AdminField>
+            <AdminField label="LinkedIn URL">
               <input
                 type="url"
                 value={linkedin}
                 onChange={(e) => setLinkedin(e.target.value)}
-                placeholder="https://linkedin.com/in/..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                placeholder="https://linkedin.com/in/…"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Instagram URL
-              </label>
+            </AdminField>
+            <AdminField label="Instagram URL">
               <input
                 type="url"
                 value={instagram}
                 onChange={(e) => setInstagram(e.target.value)}
-                placeholder="https://instagram.com/..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                placeholder="https://instagram.com/…"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Facebook URL
-              </label>
+            </AdminField>
+            <AdminField label="Facebook URL">
               <input
                 type="url"
                 value={facebook}
                 onChange={(e) => setFacebook(e.target.value)}
-                placeholder="https://facebook.com/..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                placeholder="https://facebook.com/…"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Twitter / X URL
-              </label>
+            </AdminField>
+            <AdminField label="Twitter / X URL">
               <input
                 type="url"
                 value={twitter}
                 onChange={(e) => setTwitter(e.target.value)}
-                placeholder="https://x.com/..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                placeholder="https://x.com/…"
+                className={adminInputClass}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                Personal Website URL
-              </label>
+            </AdminField>
+            <AdminField label="Personal website URL">
               <input
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="https://..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                placeholder="https://…"
+                className={adminInputClass}
               />
-            </div>
+            </AdminField>
           </div>
-        </div>
+        </section>
 
-        <div className="flex items-center gap-4">
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 text-sm"
-          >
-            {saving ? 'Saving...' : member ? 'Update Member' : 'Create Member'}
-          </button>
-          <Link
-            href="/admin/members"
-            className="px-6 py-3 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
-          >
-            Cancel
-          </Link>
-        </div>
+        <AdminSaveBar
+          label={member ? 'Save changes' : 'Add member'}
+          saving={saving}
+          uploading={uploading}
+          error={error}
+          cancelHref="/admin/members"
+        />
       </form>
     </div>
   );

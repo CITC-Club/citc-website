@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react';
 import Link from 'next/link';
+import {adminPrimaryButtonClass} from '@/lib/admin-form-styles';
 
 interface AdminPrimaryButtonProps {
   href: string;
@@ -13,10 +14,7 @@ export default function AdminPrimaryButton({
   icon,
 }: AdminPrimaryButtonProps) {
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-forest/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 active:scale-[0.98]"
-    >
+    <Link href={href} className={adminPrimaryButtonClass}>
       {icon}
       {children}
     </Link>

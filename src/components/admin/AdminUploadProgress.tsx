@@ -43,12 +43,12 @@ export default function AdminUploadProgress({
 
   return (
     <div
-      className={`rounded-xl border border-sage/30 bg-sage-light/40 px-4 py-3 ${className}`}
+      className={`rounded-xl border border-stone bg-clay-light px-4 py-3 ${className}`}
       role="status"
       aria-live="polite"
     >
       {fileName ? (
-        <p className="text-xs font-medium text-forest/70 truncate mb-2" title={fileName}>
+        <p className="text-sm text-moss truncate mb-2" title={fileName}>
           {fileName}
         </p>
       ) : null}
@@ -63,10 +63,10 @@ export default function AdminUploadProgress({
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                   done ?
-                    'bg-sage text-white' :
+                    'bg-sage-dark text-alabaster' :
                     current ?
-                    'bg-forest text-white dark:bg-citc-blue' :
-                    'bg-stone/40 text-forest/40'
+                    'bg-forest text-alabaster' :
+                    'bg-stone text-moss'
                 }`}
               >
                 {done ? (
@@ -83,7 +83,7 @@ export default function AdminUploadProgress({
                     'text-forest font-medium' :
                     current ?
                     'text-forest font-semibold' :
-                    'text-forest/45'
+                    'text-moss'
                 }
               >
                 {step.label}

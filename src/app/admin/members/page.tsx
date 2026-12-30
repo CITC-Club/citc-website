@@ -5,6 +5,7 @@ import {members, teams} from '@/db/schema';
 import MembersTable from '@/app/admin/members/MembersTable';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AdminPrimaryButton from '@/components/admin/AdminPrimaryButton';
+import {adminCardClass} from '@/lib/admin-form-styles';
 import {sortYearsDesc} from '@/lib/years';
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export default async function MembersPage({
         }
       />
 
-      <div className="bg-white dark:bg-clay-light rounded-2xl border border-stone/60 overflow-hidden shadow-sm">
+      <div className={adminCardClass}>
         <MembersTable
           members={allMembers}
           teams={allTeams}

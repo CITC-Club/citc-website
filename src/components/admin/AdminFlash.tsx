@@ -6,9 +6,9 @@ import AdminAlert from '@/components/admin/AdminAlert';
 
 const MESSAGES: Record<string, { variant: 'success' | 'error'; message: string }> =
   {
-    saved: {variant: 'success', message: 'Your changes were saved successfully.'},
-    created: {variant: 'success', message: 'Created successfully.'},
-    deleted: {variant: 'success', message: 'Deleted successfully.'},
+    saved: {variant: 'success', message: 'Your changes are live on the public site.'},
+    created: {variant: 'success', message: 'It is now on the public site.'},
+    deleted: {variant: 'success', message: 'It no longer appears on the public site.'},
     unauthorized: {
       variant: 'error',
       message: 'Your session expired. Please sign in again.',
@@ -24,6 +24,12 @@ const MESSAGES: Record<string, { variant: 'success' | 'error'; message: string }
     },
   };
 
+const TITLES: Record<string, string> = {
+  saved: 'Changes saved',
+  created: 'Created',
+  deleted: 'Deleted',
+};
+
 export default function AdminFlash() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -36,7 +42,8 @@ export default function AdminFlash() {
   }, [flash]);
 
   useEffect(() => {
-    if (!flash) return;
+    // Errors stay until dismissed; only confirmations clear themselves.
+    if (!flash || MESSAGES[flash]?.variant !== 'success') return;
     const url = new URL(window.location.href);
     url.searchParams.delete('flash');
     url.searchParams.delete('msg');
@@ -53,7 +60,7 @@ export default function AdminFlash() {
       <AdminAlert
         variant="error"
         title="Something went wrong"
-        message={decodeURIComponent(custom)}
+        message={custom}
       />
     );
   }
@@ -64,7 +71,7 @@ export default function AdminFlash() {
   return (
     <AdminAlert
       variant={preset.variant}
-      title={preset.variant === 'success' ? 'Done' : 'Action needed'}
+      title={TITLES[shown] ?? 'Action needed'}
       message={preset.message}
     />
   );

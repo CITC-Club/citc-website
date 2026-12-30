@@ -3,7 +3,10 @@
 import {useState, useEffect} from 'react';
 import {Sun, Moon} from 'lucide-react';
 
-export default function ThemeToggle() {
+const DEFAULT_CLASS =
+  'p-2 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-yellow-400 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all duration-300 shadow-md ring-1 ring-slate-900/5 dark:ring-white/10';
+
+export default function ThemeToggle({className = DEFAULT_CLASS}: { className?: string }) {
   const [theme, setTheme] = useState('light');
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-yellow-400 hover:bg-slate-300 dark:hover:bg-slate-700 transition-all duration-300 shadow-md ring-1 ring-slate-900/5 dark:ring-white/10"
+      className={className}
       aria-label="Toggle Theme"
     >
       {theme === 'light' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}

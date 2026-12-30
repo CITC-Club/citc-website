@@ -1,19 +1,44 @@
 import {count, desc} from 'drizzle-orm';
-import {
-  ArrowRight,
-  Calendar,
-  Layers,
-  Sparkles,
-  UserPlus,
-  Users,
-} from 'lucide-react';
+import {ArrowRight, Calendar, Layers, UserPlus, Users} from 'lucide-react';
 import Link from 'next/link';
-import MediaImage from '@/components/MediaImage';
-import {getMemberThumbnailUrl} from '@/lib/media';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import MemberAvatar from '@/components/admin/MemberAvatar';
 import {db} from '@/db';
 import {events, members, teams} from '@/db/schema';
+import {
+  adminBadgeClass,
+  adminCardClass,
+  adminTextLinkClass,
+} from '@/lib/admin-form-styles';
 
 export const dynamic = 'force-dynamic';
+
+const QUICK_ACTIONS = [
+  {
+    label: 'New member',
+    hint: 'Add someone to a team and year.',
+    href: '/admin/members/new',
+    icon: UserPlus,
+  },
+  {
+    label: 'New event',
+    hint: 'Publish a workshop, contest, or seminar.',
+    href: '/admin/events/new',
+    icon: Calendar,
+  },
+  {
+    label: 'Manage teams',
+    hint: 'Set up teams for an academic year.',
+    href: '/admin/teams',
+    icon: Layers,
+  },
+  {
+    label: 'Browse members',
+    hint: 'Search, filter, edit, or delete.',
+    href: '/admin/members',
+    icon: Users,
+  },
+];
 
 export default async function AdminDashboard() {
   const [memberCount] = await db.select({count: count()}).from(members);
@@ -26,240 +51,115 @@ export default async function AdminDashboard() {
       .orderBy(desc(members.createdAt))
       .limit(5);
 
+  const steps = [
+    {
+      label: 'Teams',
+      count: teamCount.count,
+      hint: 'Set these up first, for each academic year.',
+      href: '/admin/teams',
+    },
+    {
+      label: 'Members',
+      count: memberCount.count,
+      hint: 'Then add people to those teams.',
+      href: '/admin/members',
+    },
+    {
+      label: 'Events',
+      count: eventCount.count,
+      hint: 'Publish workshops and competitions any time.',
+      href: '/admin/events',
+    },
+  ];
+
   return (
-    <div className="space-y-8 md:space-y-10">
-      <div className="space-y-1">
-        <h1 className="text-2xl md:text-3xl font-semibold text-forest tracking-tight">
-          Dashboard
-        </h1>
-        <p className="text-sm text-forest/60">
-          Manage what appears on the public CITC website
-        </p>
+    <div>
+      <AdminPageHeader
+        title="Dashboard"
+        description="Manage what appears on the public CITC website."
+      />
+
+      <div
+        className={`${adminCardClass} grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-stone`}
+      >
+        {steps.map((step) => (
+          <Link
+            key={step.label}
+            href={step.href}
+            className="group p-5 sm:p-6 -outline-offset-2! transition-colors hover:bg-clay-light"
+          >
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="text-base font-semibold text-forest">{step.label}</span>
+              <span className="text-2xl font-semibold text-forest tabular-nums">
+                {step.count}
+              </span>
+            </span>
+            <span className="mt-1 block text-sm text-moss">{step.hint}</span>
+          </Link>
+        ))}
       </div>
 
-      <div className="rounded-2xl border border-sage/25 bg-sage-light/40 px-5 py-4">
-        <p className="text-sm font-semibold text-forest mb-2">Recommended order</p>
-        <ol className="text-sm text-forest/70 space-y-1 list-decimal list-inside">
-          <li>
-            <Link href="/admin/teams" className="text-sage font-medium hover:underline">
-              Teams
-            </Link>{' '}
-            — set up groups for each academic year
-          </li>
-          <li>
-            <Link href="/admin/members" className="text-sage font-medium hover:underline">
-              Members
-            </Link>{' '}
-            — add people to those teams
-          </li>
-          <li>
-            <Link href="/admin/events" className="text-sage font-medium hover:underline">
-              Events
-            </Link>{' '}
-            — publish workshops and competitions
-          </li>
-        </ol>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
-        {(
-          [
-            {
-              label: 'Members',
-              count: memberCount.count,
-              icon: Users,
-              tag: 'In database',
-              href: '/admin/members',
-            },
-            {
-              label: 'Events',
-              count: eventCount.count,
-              icon: Calendar,
-              tag: 'All time',
-              href: '/admin/events',
-            },
-            {
-              label: 'Teams',
-              count: teamCount.count,
-              icon: Layers,
-              tag: 'All years',
-              href: '/admin/teams',
-            },
-          ] as const
-        ).map((card) => {
-          const Icon = card.icon;
-          return (
-            <Link
-              key={card.label}
-              href={card.href}
-              className="group relative bg-white dark:bg-clay-light rounded-2xl border border-stone/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-            >
-              <div className="flex items-start justify-between">
-                <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-forest/50 uppercase tracking-widest">
-                    {card.label}
-                  </p>
-                  <span className="text-3xl md:text-4xl font-bold text-forest leading-none tabular-nums">
-                    {card.count}
-                  </span>
-                </div>
-                <div className="w-11 h-11 rounded-xl bg-clay-light flex items-center justify-center text-sage shrink-0">
-                  <Icon className="w-5 h-5" strokeWidth={1.5} />
-                </div>
-              </div>
-              <div className="mt-4 flex items-center gap-2 text-xs text-forest/50">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-sage-light text-forest font-medium text-[10px] uppercase tracking-wider">
-                  {card.tag}
-                </span>
-                <span className="group-hover:text-sage transition-colors">
-                  Open →
-                </span>
-              </div>
+      <div className="mt-8 grid gap-6 xl:grid-cols-2">
+        <section className={adminCardClass}>
+          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-stone">
+            <h2 className="text-lg font-semibold text-forest">Recently added members</h2>
+            <Link href="/admin/members" className={`text-sm ${adminTextLinkClass}`}>
+              All members
             </Link>
-          );
-        })}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-        <div className="bg-white dark:bg-clay-light rounded-2xl border border-stone/60 shadow-sm overflow-hidden flex flex-col transition-all duration-300 hover:shadow-md">
-          <div className="px-5 md:px-6 py-4 border-b border-stone/60 flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-forest uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-sage" strokeWidth={1.5} />
-              Recent Members
-            </h2>
           </div>
-          <div className="p-2 md:p-3 space-y-0.5">
-            {recentMembers.map((m) => {
-              const thumbUrl = getMemberThumbnailUrl(m);
-              return (
-                <Link
-                  key={m.id}
-                  href={`/admin/members/${m.id}/edit`}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-clay-light/60 transition-all duration-200 active:scale-[0.99] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-                >
-                  <div className="relative w-9 h-9 rounded-xl overflow-hidden shrink-0 bg-clay-light text-forest/60 flex items-center justify-center text-sm font-semibold">
-                    {thumbUrl ? (
-                      <MediaImage
-                        src={thumbUrl}
-                        alt={m.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span>{m.name.charAt(0)}</span>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-forest group-hover:text-sage transition-colors duration-200 truncate">
-                      {m.name}
-                    </p>
-                    <p className="text-xs text-forest/50 flex items-center gap-1.5 mt-0.5">
-                      <span>Year {m.memberYear}</span>
-                      <span className="text-stone">&bull;</span>
-                      <span className="inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-clay-light text-forest/60">
-                        {m.type}
+          {recentMembers.length > 0 ? (
+            <ul className="divide-y divide-stone">
+              {recentMembers.map((m) => (
+                <li key={m.id}>
+                  <Link
+                    href={`/admin/members/${m.id}/edit`}
+                    className="group flex items-center gap-3 px-5 sm:px-6 py-3 -outline-offset-2! transition-colors hover:bg-clay-light"
+                  >
+                    <MemberAvatar member={m} />
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm font-semibold text-forest truncate">
+                        {m.name}
                       </span>
-                    </p>
-                  </div>
-                  <ArrowRight
-                    className="w-4 h-4 text-stone group-hover:text-sage group-hover:translate-x-0.5 transition-all duration-200 opacity-0 group-hover:opacity-100 shrink-0"
-                    strokeWidth={1.5}
-                  />
-                </Link>
-              );
-            })}
-            {recentMembers.length === 0 && (
-              <div className="text-center py-10 text-forest/40 flex flex-col items-center justify-center gap-2">
-                <Users className="w-8 h-8" strokeWidth={1.5} />
-                <p className="text-sm">No members registered yet</p>
-              </div>
-            )}
-          </div>
-          <div className="px-5 md:px-6 py-3 border-t border-stone/60 bg-clay-light/20">
-            <Link
-              href="/admin/members/new"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-sage hover:text-sage-dark transition-all duration-200 hover:gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 rounded-md"
-            >
-              <UserPlus className="w-3.5 h-3.5" strokeWidth={1.5} />
-              Add New Member
-            </Link>
-          </div>
-        </div>
+                      <span className="block text-sm text-moss tabular-nums">{m.memberYear}</span>
+                    </span>
+                    <span className={adminBadgeClass}>{m.type}</span>
+                    <ArrowRight
+                      className="size-4 shrink-0 text-moss group-hover:text-forest"
+                      strokeWidth={1.75}
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-6 py-10 text-center text-sm text-moss">
+              No members yet. They show up here as you add them.
+            </p>
+          )}
+        </section>
 
-        <div className="bg-white dark:bg-clay-light rounded-2xl border border-stone/60 shadow-sm overflow-hidden flex flex-col transition-all duration-300 hover:shadow-md">
-          <div className="px-5 md:px-6 py-4 border-b border-stone/60">
-            <h2 className="text-xs font-semibold text-forest uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-sage" strokeWidth={1.5} />
-              Quick Actions
-            </h2>
+        <section className={adminCardClass}>
+          <h2 className="px-5 sm:px-6 py-4 border-b border-stone text-lg font-semibold text-forest">
+            Quick actions
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-3 p-4 sm:p-5">
+            {QUICK_ACTIONS.map(({label, hint, href, icon: Icon}) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex gap-3 sm:flex-col rounded-xl border border-stone p-4 transition-colors hover:border-sage hover:bg-clay-light"
+              >
+                <span className="size-10 shrink-0 rounded-xl bg-sage-light text-sage-dark flex items-center justify-center">
+                  <Icon className="size-5" strokeWidth={1.75} />
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold text-forest">{label}</span>
+                  <span className="block text-sm text-moss">{hint}</span>
+                </span>
+              </Link>
+            ))}
           </div>
-          <div className="p-4 md:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
-            <Link
-              href="/admin/members/new"
-              className="flex flex-col justify-between p-4 rounded-xl border border-stone/60 transition-all duration-200 hover:border-sage/50 hover:bg-sage-light/15 active:scale-[0.98] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-            >
-              <div className="w-10 h-10 rounded-xl bg-clay-light flex items-center justify-center text-sage mb-3 group-hover:scale-105 transition-transform duration-200 shrink-0">
-                <UserPlus className="w-5 h-5" strokeWidth={1.5} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-forest">
-                  New Member
-                </h3>
-                <p className="text-xs text-forest/50 mt-0.5 leading-normal">
-                  Register a member under a team and year
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/admin/events/new"
-              className="flex flex-col justify-between p-4 rounded-xl border border-stone/60 transition-all duration-200 hover:border-terracotta/40 hover:bg-terracotta/5 active:scale-[0.98] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/50"
-            >
-              <div className="w-10 h-10 rounded-xl bg-clay-light flex items-center justify-center text-terracotta mb-3 group-hover:scale-105 transition-transform duration-200 shrink-0">
-                <Calendar className="w-5 h-5" strokeWidth={1.5} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-forest">New Event</h3>
-                <p className="text-xs text-forest/50 mt-0.5 leading-normal">
-                  Publish workshops, contests, or seminars
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/admin/teams"
-              className="flex flex-col justify-between p-4 rounded-xl border border-stone/60 transition-all duration-200 hover:border-forest/30 hover:bg-forest/[0.03] active:scale-[0.98] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30"
-            >
-              <div className="w-10 h-10 rounded-xl bg-clay-light flex items-center justify-center text-forest mb-3 group-hover:scale-105 transition-transform duration-200 shrink-0">
-                <Layers className="w-5 h-5" strokeWidth={1.5} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-forest">
-                  Manage Teams
-                </h3>
-                <p className="text-xs text-forest/50 mt-0.5 leading-normal">
-                  Configure team tiers for academic years
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/admin/members"
-              className="flex flex-col justify-between p-4 rounded-xl border border-stone/60 transition-all duration-200 hover:border-sage/40 hover:bg-sage-light/15 active:scale-[0.98] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-            >
-              <div className="w-10 h-10 rounded-xl bg-clay-light flex items-center justify-center text-sage mb-3 group-hover:scale-105 transition-transform duration-200 shrink-0">
-                <Users className="w-5 h-5" strokeWidth={1.5} />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-forest">
-                  Browse Registry
-                </h3>
-                <p className="text-xs text-forest/50 mt-0.5 leading-normal">
-                  Search, filter, edit, or delete members
-                </p>
-              </div>
-            </Link>
-          </div>
-        </div>
+        </section>
       </div>
     </div>
   );

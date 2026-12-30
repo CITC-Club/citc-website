@@ -1,9 +1,23 @@
 'use client';
 
-import {Plus, Trash2, Users} from 'lucide-react';
+import {Plus, Trash2} from 'lucide-react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useState} from 'react';
+import AdminAlert from '@/components/admin/AdminAlert';
+import AdminField from '@/components/admin/AdminField';
+import AdminPageHeader from '@/components/admin/AdminPageHeader';
+import {
+  adminCardClass,
+  adminDangerButtonClass,
+  adminIconButtonClass,
+  adminInputClass,
+  adminPrimaryButtonClass,
+  adminQuietButtonClass,
+  adminSecondaryButtonClass,
+  adminSectionClass,
+  adminSectionTitleClass,
+} from '@/lib/admin-form-styles';
 import type {Team} from '@/types';
 
 interface Props {
@@ -93,113 +107,49 @@ export default function TeamsManager({teams, countMap, years}: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      {error ? (
-        <p className="text-sm text-terracotta bg-terracotta/10 border border-terracotta/20 rounded-xl px-4 py-3">
-          {error}
-        </p>
-      ) : null}
+    <div>
+      <AdminPageHeader
+        title="Teams"
+        description="Start here each academic year: create Patron, Mentors, and Executive teams before adding members."
+        breadcrumbs={[
+          {label: 'Dashboard', href: '/admin'},
+          {label: 'Teams'},
+        ]}
+        action={
+          showForm ? null : (
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className={adminPrimaryButtonClass}
+            >
+              <Plus className="size-4" />
+              Add team
+            </button>
+          )
+        }
+      />
 
-      {years.map((year) => {
-        const yearTeams = teams.filter((t) => t.year === year);
-        return (
-          <div
-            key={year}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
-          >
-            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                {year} Teams
-              </h2>
-            </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {yearTeams.map((team) => (
-                <div
-                  key={team.id}
-                  className="px-6 py-4 flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center">
-                      <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {team.name}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {countMap.get(team.id) || 0} members
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/admin/members?team=${team.id}&year=${team.year}`}
-                      className="px-3 py-1.5 text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 rounded-lg transition-colors"
-                    >
-                      View Members
-                    </Link>
-                    {confirmDeleteId === team.id ? (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTeam(team.id)}
-                          disabled={deletingId !== null}
-                          className="px-2.5 py-1 text-xs font-bold text-white bg-terracotta rounded-lg hover:bg-terracotta/90 disabled:opacity-50"
-                        >
-                          Confirm
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="px-2.5 py-1 text-xs font-medium text-forest/70 hover:bg-clay-light rounded-lg"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setError('');
-                          setConfirmDeleteId(team.id);
-                        }}
-                        disabled={deletingId !== null}
-                        className="p-2 text-forest/40 hover:text-terracotta hover:bg-terracotta/10 rounded-lg transition-colors disabled:opacity-50"
-                        aria-label={`Delete ${team.name}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      })}
+      <div className="space-y-6">
+        {error ? (
+          <AdminAlert variant="error" message={error} dismissible={false} className="" />
+        ) : null}
 
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6">
-        {!showForm ? (
-          <button
-            onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 text-sm font-semibold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 transition-colors"
+        {showForm ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCreateTeam();
+            }}
+            className={adminSectionClass}
           >
-            <Plus className="w-4 h-4" /> Add Team for New Year
-          </button>
-        ) : (
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Create New Team
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
-                  Team Type
-                </label>
+            <h2 className={adminSectionTitleClass}>Add team</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <AdminField label="Team type">
                 <select
+                  autoFocus
                   value={newTeamId}
                   onChange={(e) => handleTeamTypeChange(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
+                  className={adminInputClass}
                 >
                   {TEAM_TYPES.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -207,40 +157,113 @@ export default function TeamsManager({teams, countMap, years}: Props) {
                     </option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
-                  Year
-                </label>
+              </AdminField>
+              <AdminField label="Year">
                 <input
                   type="number"
                   value={newYear}
                   onChange={(e) => setNewYear(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
+                  required
+                  min={2020}
+                  max={2100}
+                  className={adminInputClass}
                 />
-              </div>
-              <div className="flex items-end gap-2">
-                <button
-                  onClick={handleCreateTeam}
-                  disabled={creating}
-                  className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50"
-                >
-                  {creating ? 'Creating...' : 'Create'}
-                </button>
-                <button
-                  onClick={() => {
-                    setShowForm(false);
-                    setError('');
-                  }}
-                  className="px-4 py-2 text-sm text-slate-500 hover:text-slate-700 transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
+              </AdminField>
             </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
-          </div>
-        )}
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" disabled={creating} className={adminPrimaryButtonClass}>
+                {creating ? 'Creating…' : 'Create team'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForm(false);
+                  setError('');
+                }}
+                className={adminSecondaryButtonClass}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : null}
+
+        {years.length === 0 && !showForm ? (
+          <p className={`${adminCardClass} px-6 py-14 text-center text-sm text-moss`}>
+            No teams yet. Add the first one, then assign members to it.
+          </p>
+        ) : null}
+
+        {years.map((year) => (
+          <section key={year} className={adminCardClass}>
+            <h2 className={`${adminSectionTitleClass} px-4 sm:px-6 py-4 border-b border-stone`}>
+              {year} teams
+            </h2>
+            <ul className="divide-y divide-stone">
+              {teams.filter((t) => t.year === year).map((team) => {
+                const total = countMap.get(team.id) ?? 0;
+                return (
+                  <li
+                    key={team.id}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:px-6 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-forest">{team.name}</p>
+                      <p className="text-sm text-moss tabular-nums">
+                        {total} {total === 1 ? 'member' : 'members'}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {confirmDeleteId === team.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTeam(team.id)}
+                            disabled={deletingId !== null}
+                            className={adminDangerButtonClass}
+                            aria-label={`Delete ${team.name} ${year} permanently`}
+                          >
+                            Delete
+                          </button>
+                          <button
+                            type="button"
+                            autoFocus
+                            onClick={() => setConfirmDeleteId(null)}
+                            className={adminQuietButtonClass}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <Link
+                            href={`/admin/members?team=${team.id}&year=${team.year}`}
+                            className={adminQuietButtonClass}
+                            aria-label={`View members of ${team.name} ${year}`}
+                          >
+                            View members
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setError('');
+                              setConfirmDeleteId(team.id);
+                            }}
+                            disabled={deletingId !== null}
+                            className={`${adminIconButtonClass} hover:text-terracotta`}
+                            aria-label={`Delete ${team.name} ${year}`}
+                          >
+                            <Trash2 className="size-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
     </div>
   );

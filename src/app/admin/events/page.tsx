@@ -5,6 +5,7 @@ import {events} from '@/db/schema';
 import EventsTable from '@/app/admin/events/EventsTable';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import AdminPrimaryButton from '@/components/admin/AdminPrimaryButton';
+import {adminCardClass} from '@/lib/admin-form-styles';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ export default async function EventsPage() {
         }
       />
 
-      <div className="bg-white dark:bg-clay-light rounded-2xl border border-stone/60 overflow-hidden shadow-sm">
+      <div className={adminCardClass}>
         <EventsTable events={allEvents} />
       </div>
     </div>
