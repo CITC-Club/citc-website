@@ -106,7 +106,7 @@ export async function generateThumbnail(
   const {size = 64, quality = 60} = options;
   const {image, width: origW, height: origH} = await loadImage(file);
 
-  const thumbSize = Math.min(size, origW, origH);
+  const thumbSize = Math.min(origW, origH);
   const sx = (origW - thumbSize) / 2;
   const sy = (origH - thumbSize) / 2;
 
@@ -116,6 +116,7 @@ export async function generateThumbnail(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not get 2d canvas context');
   ctx.clearRect(0, 0, size, size);
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, sx, sy, thumbSize, thumbSize, 0, 0, size, size);
 
   const baseName = sanitizeFileName(file);

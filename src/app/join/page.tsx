@@ -23,8 +23,14 @@ export default function JoinClubPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-white dark:bg-citc-navy transition-colors duration-300 flex items-center justify-center pt-24 px-4 w-full min-w-0 overflow-x-clip">
-      <div className="w-full max-w-2xl">
+    <div className="min-h-screen bg-white dark:bg-citc-navy transition-colors duration-300 pt-32 pb-16 md:pt-40 px-4">
+      <div className="mx-auto w-full max-w-2xl">
+        <h1 className="text-4xl font-bold tracking-tight text-citc-navy md:text-5xl dark:text-white">
+          Join the club
+        </h1>
+        <p className="mt-4 mb-8 text-lg text-slate-600 dark:text-slate-400">
+          Open to NCIT students. Fill in the form below to apply.
+        </p>
         <iframe
           data-tally-src="https://tally.so/embed/yP4Dep?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
           loading="lazy"
@@ -33,11 +39,11 @@ export default function JoinClubPage() {
           frameBorder="0"
           marginHeight={0}
           marginWidth={0}
-          title="CITC Reserve"
+          title="CITC membership form"
           className="tally-embed rounded-2xl dark:invert"
           style={{minHeight: '600px'}}
         />
       </div>
-    </main>
+    </div>
   );
 }

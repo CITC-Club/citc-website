@@ -24,10 +24,7 @@ export function getSupabaseAdminClient(): SupabaseClient {
 }
 
 export function isAllowedImageMime(mime: string): boolean {
-  return (
-    (ALLOWED_IMAGE_TYPES as readonly string[]).includes(mime) ||
-    mime.startsWith('image/')
-  );
+  return (ALLOWED_IMAGE_TYPES as readonly string[]).includes(mime);
 }
 
 export function inferImageMime(fileName: string, fallback = 'image/avif'): string {

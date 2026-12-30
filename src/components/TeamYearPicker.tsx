@@ -24,7 +24,7 @@ export default function TeamYearPicker({
     requestAnimationFrame(() => {
       document
           .getElementById('team-roster')
-          ?.scrollIntoView({behavior: 'smooth', block: 'start'});
+          ?.scrollIntoView({block: 'start'});
     });
   };
 
@@ -46,8 +46,8 @@ export default function TeamYearPicker({
         </p>
 
         <div
-          className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-2 px-1 justify-start sm:justify-center [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          role="list"
+          className="flex flex-wrap justify-center gap-4 sm:gap-5"
+          role="group"
           aria-label="Academic years"
         >
           {years.map((year) => {
@@ -59,12 +59,11 @@ export default function TeamYearPicker({
               <button
                 key={year}
                 type="button"
-                role="listitem"
                 aria-pressed={isActive}
                 onClick={() => scrollToRoster(year)}
-                className={`snap-center shrink-0 flex flex-col items-center justify-center w-[7.5rem] h-[7.5rem] sm:w-32 sm:h-32 rounded-full border-2 transition-all ${
+                className={`flex flex-col items-center justify-center w-[7.5rem] h-[7.5rem] sm:w-32 sm:h-32 rounded-full border-2 transition-colors ${
                   isActive ?
-                    'border-citc-blue bg-citc-blue text-white shadow-lg shadow-citc-blue/25 scale-105' :
+                    'border-citc-blue bg-citc-blue text-white ' :
                     'border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 text-citc-navy dark:text-white hover:border-citc-blue/50 hover:bg-citc-blue-muted dark:hover:bg-citc-blue/10'
                 }`}
               >
@@ -72,14 +71,14 @@ export default function TeamYearPicker({
                   {year}
                 </span>
                 <span
-                  className={`mt-1.5 text-[10px] font-semibold uppercase tracking-wide ${
+                  className={`mt-1.5 text-xs font-semibold uppercase tracking-wide ${
                     isActive ? 'text-white/90' : 'text-citc-blue'
                   }`}
                 >
                   {isCurrent ? 'Current' : 'Past'}
                 </span>
                 <span
-                  className={`mt-0.5 text-[10px] ${
+                  className={`mt-0.5 text-xs ${
                     isActive ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >

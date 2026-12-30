@@ -1,8 +1,7 @@
 'use client';
 
 import {memo, useEffect, useRef, useState} from 'react';
-import {Mail, User, Globe} from 'lucide-react';
-import {Github, Linkedin, Instagram} from '@/components/Icons';
+import {User} from 'lucide-react';
 import {motion} from 'framer-motion';
 import {getMemberPhotoUrl} from '@/lib/media';
 import type {Member} from '@/types';
@@ -14,11 +13,11 @@ interface MemberCardProps {
 }
 
 const cardItemVariants = {
-  hidden: {y: 40, opacity: 0},
+  hidden: {y: 12, opacity: 0},
   visible: {
     y: 0,
     opacity: 1,
-    transition: {type: 'spring' as const, stiffness: 80, damping: 16},
+    transition: {duration: 0.3, ease: 'easeOut' as const},
   },
 };
 
@@ -50,7 +49,7 @@ const MemberCard: React.FC<MemberCardProps> = ({
       id={`member-${member.id}`}
       variants={cardItemVariants}
       onClick={onSelect}
-      className="group relative w-full text-left overflow-hidden rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 scroll-mt-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-citc-blue focus-visible:ring-offset-2 cursor-pointer"
+      className="group relative w-full text-left overflow-hidden rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 scroll-mt-32 cursor-pointer"
       aria-label={`View profile for ${member.name}`}
     >
       <div className="relative aspect-[3/4] overflow-hidden bg-slate-200 dark:bg-slate-700">
@@ -69,7 +68,7 @@ const MemberCard: React.FC<MemberCardProps> = ({
               onError={() => setImageState('error')}
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
-              className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-110"
+              className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
             />
           </>
         ) : (
@@ -78,76 +77,13 @@ const MemberCard: React.FC<MemberCardProps> = ({
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-500 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent pointer-events-none" />
 
-        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0 z-20">
-          <div className="flex items-center gap-3">
-            {member.email && (
-              <a
-                href={`mailto:${member.email}`}
-                className="p-3 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-slate-700 dark:text-slate-300 hover:bg-citc-blue hover:text-white transition-all duration-300 hover:scale-125 shadow-lg"
-                title="Email"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Mail className="w-5 h-5" />
-              </a>
-            )}
-            {member.socials?.github && (
-              <a
-                href={member.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-slate-700 dark:text-slate-300 hover:bg-slate-800 hover:text-white transition-all duration-300 hover:scale-125 shadow-lg"
-                title="GitHub"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Github className="w-5 h-5" />
-              </a>
-            )}
-            {member.socials?.linkedin && (
-              <a
-                href={member.socials.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-slate-700 dark:text-slate-300 hover:bg-[#0077b5] hover:text-white transition-all duration-300 hover:scale-125 shadow-lg"
-                title="LinkedIn"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Linkedin className="w-5 h-5" />
-              </a>
-            )}
-            {member.socials?.instagram && (
-              <a
-                href={member.socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-slate-700 dark:text-slate-300 hover:bg-gradient-to-tr hover:from-purple-600 hover:via-pink-600 hover:to-orange-500 hover:text-white transition-all duration-300 hover:scale-125 shadow-lg"
-                title="Instagram"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Instagram className="w-5 h-5" />
-              </a>
-            )}
-            {member.socials?.website && (
-              <a
-                href={member.socials.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-slate-700 dark:text-slate-300 hover:bg-gradient-to-r hover:from-blue-500 hover:to-cyan-500 hover:text-white transition-all duration-300 hover:scale-125 shadow-lg"
-                title="Website"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Globe className="w-5 h-5" />
-              </a>
-            )}
-          </div>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 p-6 text-white transform transition-transform duration-500 pointer-events-none z-10">
-          <h3 className="text-xl md:text-2xl font-bold text-white mb-1 drop-shadow-lg">
+        <div className="absolute bottom-0 left-0 right-0 p-6 text-white pointer-events-none z-10">
+          <h3 className="text-xl md:text-2xl font-bold text-white mb-1">
             {member.name}
           </h3>
-          <p className="text-sm md:text-base text-citc-blue-muted font-medium drop-shadow-md">
+          <p className="text-sm md:text-base text-citc-blue-muted font-medium">
             {member.title ||
               (member.department ?
                 member.department :

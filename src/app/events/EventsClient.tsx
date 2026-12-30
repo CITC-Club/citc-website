@@ -1,18 +1,10 @@
 'use client';
 
 import {useState} from 'react';
-import {motion} from 'framer-motion';
 import {Calendar, History} from 'lucide-react';
 import EventCard from '@/components/EventCard';
 import {resolveAcademicYear, sortYearsDesc} from '@/lib/years';
 import type {Event} from '@/types';
-
-const gridContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {staggerChildren: 0.1},
-  },
-};
 
 interface EventsClientProps {
   events: Event[];
@@ -40,8 +32,7 @@ export default function EventsClient({events}: EventsClientProps) {
             Events &amp; Workshops
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400">
-            Join us in our upcoming events or take a look at what we&apos;ve
-            accomplished so far.
+            Join an upcoming event, or see what we&apos;ve run so far.
           </p>
         </div>
 
@@ -49,6 +40,7 @@ export default function EventsClient({events}: EventsClientProps) {
           <div className="flex flex-wrap justify-center gap-3 mb-12">
             <button
               type="button"
+              aria-pressed={!activeYear}
               onClick={() => setActiveYear(null)}
               className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
                 !activeYear ?
@@ -62,6 +54,7 @@ export default function EventsClient({events}: EventsClientProps) {
               <button
                 key={year}
                 type="button"
+                aria-pressed={activeYear === year}
                 onClick={() => setActiveYear(year)}
                 className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
                   activeYear === year ?
@@ -85,23 +78,18 @@ export default function EventsClient({events}: EventsClientProps) {
               </h2>
               <div className="hidden sm:block h-px flex-1 min-w-[2rem] bg-slate-200 dark:bg-white/10" />
             </div>
-            <motion.div
-              variants={gridContainerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{once: true, margin: '-50px'}}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
               {activeEvents.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
-            </motion.div>
+            </div>
           </section>
         ) : (
           !pastEvents.length && (
             <div className="text-center py-20">
               <p className="text-slate-500 dark:text-slate-400">
-                No events found for this academic year.
+                No events yet. Follow CITC on social media to hear about the next one.
               </p>
             </div>
           )
@@ -117,17 +105,12 @@ export default function EventsClient({events}: EventsClientProps) {
               </h2>
               <div className="hidden sm:block h-px flex-1 min-w-[2rem] bg-slate-200 dark:bg-white/10" />
             </div>
-            <motion.div
-              variants={gridContainerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{once: true, margin: '-50px'}}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
               {pastEvents.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
-            </motion.div>
+            </div>
           </section>
         )}
       </div>

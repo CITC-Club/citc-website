@@ -17,20 +17,18 @@ const EventCard: React.FC<EventCardProps> = ({event}) => {
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-citc-navy border border-slate-200 dark:border-white/10 shadow-sm transition-colors hover:border-citc-blue/30">
-      <Link href={eventPath(event)} className="block h-full">
-        <div className="relative h-48 w-full overflow-hidden">
+      <Link href={eventPath(event)} className="flex flex-1 flex-col">
+        <div className="relative h-48 w-full shrink-0 overflow-hidden">
           <MediaImage
             src={event.image}
             alt={event.title}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-citc-navy/80 to-transparent" />
-
           <div
             className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
               event.status === 'running' ?
                 'bg-citc-blue text-white' :
-                'bg-slate-800/80 text-white backdrop-blur-sm'
+                'bg-citc-navy text-white'
             }`}
           >
             {event.status}
@@ -75,7 +73,7 @@ const EventCard: React.FC<EventCardProps> = ({event}) => {
       </Link>
 
       {showRegister && event.registrationLink && (
-        <div className="px-6 pb-6 mt-auto">
+        <div className="px-6 pb-6">
           <EventRegistrationButton
             href={event.registrationLink}
             eventSlug={eventSlugFromTitle(event.title)}

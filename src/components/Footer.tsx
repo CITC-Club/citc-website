@@ -40,9 +40,6 @@ export default function Footer() {
                 className="h-10 w-auto sm:h-12 hidden dark:block"
               />
             </Link>
-            <p className="text-sm font-semibold text-citc-blue">
-              {SITE_CONFIG.tagline}
-            </p>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-md">
               {SITE_CONFIG.description}
             </p>
@@ -57,7 +54,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-citc-blue hover:text-white transition-colors border border-slate-200 dark:border-white/10"
-                    aria-label={platform}
+                    aria-label={`CITC on ${platform}`}
                   >
                     <Icon size={18} />
                   </a>
@@ -68,9 +65,9 @@ export default function Footer() {
 
           {/* Navigation */}
           <div className="lg:col-span-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-citc-navy dark:text-white mb-4">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-citc-navy dark:text-white mb-4">
               Navigation
-            </h3>
+            </h2>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-1">
               {navLinks.map((link) => (
                 <li key={link.name}>
@@ -87,16 +84,16 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-citc-navy dark:text-white mb-4">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-citc-navy dark:text-white mb-4">
               Get in Touch
-            </h3>
+            </h2>
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-lg bg-citc-blue-muted dark:bg-citc-blue/20 flex items-center justify-center shrink-0 border border-citc-blue/10">
                   <Mail className="w-4 h-4 text-citc-blue" />
                 </div>
                 <div className="min-w-0 space-y-0.5">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Email
                   </span>
                   <a
@@ -112,7 +109,7 @@ export default function Footer() {
                   <MapPin className="w-4 h-4 text-citc-blue" />
                 </div>
                 <div className="space-y-0.5">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Location
                   </span>
                   <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 font-medium leading-snug">
@@ -125,7 +122,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-slate-200 pt-6 text-center dark:border-white/5">
-          <p className="text-xs leading-relaxed text-slate-500 sm:text-sm">
+          <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
             &copy; {new Date().getFullYear()} {SITE_CONFIG.name}. {SITE_CONFIG.tagline}
           </p>
         </div>

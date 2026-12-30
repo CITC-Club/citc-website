@@ -36,7 +36,7 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['public/**', 'src/db/migrations/**'],
+    ignores: ['.claude/**', 'public/**', 'src/db/migrations/**'],
   },
 ];
 

@@ -17,24 +17,22 @@ export default function EventDetailsClient({event}: EventDetailsClientProps) {
   const isRunning = event.status === 'running';
 
   return (
-    <div className="min-h-screen pt-24 pb-20 bg-white dark:bg-citc-navy transition-colors duration-300">
-      <div className="h-10" />
-      <div className="relative h-[40vh] md:h-[50vh] w-full overflow-hidden">
+    <div className="min-h-screen pt-28 pb-20 bg-white dark:bg-citc-navy transition-colors duration-300">
+      <div className="relative flex min-h-[40vh] w-full items-end overflow-hidden md:min-h-[50vh]">
         <MediaImage
           src={event.image}
           alt={event.title}
-          className="h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-citc-navy to-transparent" />
-        <div className="absolute inset-0 bg-black/30 dark:bg-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-citc-navy via-citc-navy/70 to-citc-navy/20" />
 
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12 site-container">
-          <Link href="/events" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-6 transition-colors">
+        <div className="relative py-8 md:py-12 site-container">
+          <Link href="/events" className="inline-flex items-center gap-2 text-white hover:underline mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to Events
           </Link>
           <div className="flex flex-wrap gap-3 mb-4">
             {event.tags?.map((tag) => (
-              <span key={tag} className="text-xs font-bold px-3 py-1 rounded-full bg-citc-blue/30 text-white backdrop-blur-md border border-citc-blue/40">
+              <span key={tag} className="text-xs font-bold px-3 py-1 rounded-full bg-citc-navy/80 text-white border border-white/30">
                 {tag}
               </span>
             ))}
@@ -42,7 +40,7 @@ export default function EventDetailsClient({event}: EventDetailsClientProps) {
               {event.status}
             </span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg text-balance max-w-5xl">
+          <h1 className="text-3xl md:text-5xl font-bold text-white text-balance max-w-5xl">
             {event.title}
           </h1>
         </div>
@@ -52,7 +50,7 @@ export default function EventDetailsClient({event}: EventDetailsClientProps) {
         <div className="flex flex-col lg:grid lg:grid-cols-3 gap-12">
           <div className="order-1 lg:order-2 space-y-6">
             <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 sticky top-24 shadow-sm dark:shadow-none">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Event Details</h3>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Event Details</h2>
 
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
@@ -114,13 +112,12 @@ export default function EventDetailsClient({event}: EventDetailsClientProps) {
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Event Gallery</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {event.gallery.map((img, index) => (
-                    <div key={index} className="relative aspect-video rounded-xl overflow-hidden group">
+                    <div key={index} className="relative aspect-video rounded-xl overflow-hidden">
                       <MediaImage
                         src={img}
-                        alt={`Gallery ${index + 1}`}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        alt={`${event.title}, photo ${index + 1}`}
+                        className="h-full w-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
                     </div>
                   ))}
                 </div>

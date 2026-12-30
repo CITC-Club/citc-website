@@ -26,11 +26,14 @@
   --color-citc-blue: #0052CC;
   --color-citc-navy: #050A18;
   --color-citc-blue-muted: #E8F0FC;
+  /* Text only: the logo blue is unreadable on navy, so .dark lightens it */
+  --text-color-citc-blue: var(--citc-blue-text);
 }
 
 :root {
   --background: #ffffff;
   --foreground: #050A18;
+  --citc-blue-text: #0052CC;
   --font-geist-sans: "Outfit", sans-serif;
   --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-playfair: "Playfair Display", Georgia, serif;
@@ -40,6 +43,7 @@
 .dark {
   --background: #050A18;
   --foreground: #e2e8f0;
+  --citc-blue-text: #7eb3ff;
 
   --color-sage: #7A8B72;
   --color-sage-light: #2D3A31;
@@ -65,6 +69,14 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Centered page width on large / ultrawide screens */

@@ -438,7 +438,7 @@ export default function EventForm({event}: Props) {
                 className={adminInputClass}
               />
               <p className="text-xs text-forest/50 mt-1.5">
-                Registration links open in a new browser tab.
+                Tally forms are embedded on this site; other links open in a new tab.
               </p>
             </div>
           </div>

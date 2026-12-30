@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // Webpack is used via the `--webpack` flag in the `build` script in `package.json`.
   serverExternalPackages: ['postgres', 'sharp', '@jsquash/avif'],
   experimental: {
+    // Default is 10 MB, which cuts off uploads below the 12 MB limit in /api/media/upload.
+    proxyClientMaxBodySize: '13mb',
     optimizePackageImports: ['lucide-react', 'framer-motion', 'react-markdown'],
   },
 };

@@ -44,3 +44,8 @@ next-env.d.ts
 # pnpm
 pnpm-lock.yaml
 pnpm-workspace.yaml
+
+# local agent instructions
+/CLAUDE.local.md
+/.claude/
+/skills-lock.json
