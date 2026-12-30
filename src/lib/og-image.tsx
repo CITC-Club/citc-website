@@ -1,6 +1,9 @@
 import {ImageResponse} from 'next/og';
+import sharp from 'sharp';
 
 export const OG_SIZE = {width: 1200, height: 630};
+
+const PHOTO_MAX = {width: 400, height: 360};
 
 type OgImageOptions = {
   title: string;
@@ -9,7 +12,34 @@ type OgImageOptions = {
   imageUrl?: string | null;
 };
 
-export function renderOgImage({
+/**
+ * Downscales a photo to a small PNG data URL, keeping its aspect ratio so
+ * banner text is not cropped. Returns null if it cannot be loaded.
+ * The OG renderer cannot decode AVIF, and large files overflow its 10 MB
+ * SVG parser limit.
+ */
+async function loadOgPhoto(url: string) {
+  try {
+    const res = await fetch(url, {signal: AbortSignal.timeout(8000)});
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // Twice the display size, so the photo stays sharp.
+    const {data, info} = await sharp(Buffer.from(await res.arrayBuffer()))
+        .rotate()
+        .resize(PHOTO_MAX.width * 2, PHOTO_MAX.height * 2, {fit: 'inside'})
+        .png()
+        .toBuffer({resolveWithObject: true});
+    return {
+      src: `data:image/png;base64,${data.toString('base64')}`,
+      width: Math.round(info.width / 2),
+      height: Math.round(info.height / 2),
+    };
+  } catch (error) {
+    console.warn(`OG photo skipped: ${url}`, error);
+    return null;
+  }
+}
+
+export async function renderOgImage({
   title,
   subtitle,
   label = 'CITC · NCIT',
@@ -17,6 +47,7 @@ export function renderOgImage({
 }: OgImageOptions) {
   const displayTitle =
     title.length > 72 ? `${title.slice(0, 69)}…` : title;
+  const photo = imageUrl ? await loadOgPhoto(imageUrl) : null;
 
   return new ImageResponse(
       (
@@ -37,7 +68,7 @@ export function renderOgImage({
               flexDirection: 'column',
               justifyContent: 'space-between',
               flex: 1,
-              paddingRight: imageUrl ? 40 : 0,
+              paddingRight: photo ? 40 : 0,
             }}
           >
             <div
@@ -58,7 +89,7 @@ export function renderOgImage({
                   fontWeight: 700,
                   color: '#ffffff',
                   lineHeight: 1.15,
-                  maxWidth: imageUrl ? 720 : 1000,
+                  maxWidth: photo ? 720 : 1000,
                 }}
               >
                 {displayTitle}
@@ -82,7 +113,7 @@ export function renderOgImage({
             citc.ncit.edu.np
             </div>
           </div>
-          {imageUrl ? (
+          {photo ? (
           <div
             style={{
               display: 'flex',
@@ -92,13 +123,12 @@ export function renderOgImage({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={imageUrl}
+              src={photo.src}
               alt=""
-              width={280}
-              height={280}
+              width={photo.width}
+              height={photo.height}
               style={{
                 borderRadius: 24,
-                objectFit: 'cover',
                 border: '4px solid rgba(255,255,255,0.2)',
               }}
             />
